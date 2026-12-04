@@ -516,7 +516,12 @@ def developer_photo():
     except (ClientError, BotoCoreError, OSError):
         app.logger.exception("Developer photo download failed")
         return app.send_static_file("developer.jpg")
+# V4.1 Subject Management
+from subject41_api import create_blueprint
 
+app.register_blueprint(
+    create_blueprint(engine, CATS)
+)
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--init-db", action="store_true")
