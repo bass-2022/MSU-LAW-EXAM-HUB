@@ -1,0 +1,53 @@
+/* SSB LAW EXAM HUB V4.2: isolated navigation/theme layer */
+:root{--blue:#b9500b;--dark:#512a16;--pale:#fff0df;--line:#f0d7c3;--text:#38271e}
+body{background:#fffaf6} .primary:hover{background:#923c08}
+.hero{background:linear-gradient(118deg,#913607,#d77429)}.outline{border-color:#e8bea1}
+.tag,.pill{background:#fff0df;color:#9a430b}footer{background:#fff0e3;color:#684630}
+.ssb42{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #ead6c6;box-shadow:0 3px 17px #60371511}
+.nav42{max-width:1320px;margin:auto;padding:11px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand42{display:flex;align-items:center;gap:10px;text-decoration:none;color:#512a16;font-weight:800;font-size:17px;flex-shrink:0}
+.brand42 img{width:43px;height:43px;object-fit:contain}
+.brand42 small{display:block;color:#946b53;font-weight:400;font-size:11px;margin-top:2px}
+#nav42links{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+#nav42links button,#nav42links a,#nav42links summary{font:inherit;font-size:14px;line-height:1.25;color:#593522;background:transparent;border:0;border-radius:8px;padding:10px 11px;text-decoration:none;text-align:left;cursor:pointer}
+#nav42links button:hover,#nav42links a:hover,#nav42links summary:hover,
+#nav42links button.active,#nav42links details:has(button.active)>summary{background:#fff0df;color:#a5480b}
+#nav42links details{position:relative}
+#nav42links summary{list-style:none;white-space:nowrap}
+#nav42links summary::-webkit-details-marker{display:none}
+#nav42links summary::after{content:" ▾";font-size:11px}
+#nav42links .nav42-pop{display:none;position:absolute;top:calc(100% + 8px);right:0;width:max-content;min-width:230px;max-width:300px;padding:7px;background:#fff;border:1px solid #f0d5be;box-shadow:0 16px 38px #4a241525;border-radius:12px;z-index:50}
+#nav42links details[open]>.nav42-pop{display:flex;flex-direction:column}
+#nav42links .nav42-pop>a,#nav42links .nav42-pop>button{display:block;width:100%;white-space:normal}
+#nav42links [hidden],#nav42links details[hidden]{display:none!important}
+#nav42links #subjectsV41Link{display:block!important}
+#nav42links #questionsV37Link{display:block!important}
+#nav42links :focus-visible,#toggle42:focus-visible{outline:2px solid #b9500b;outline-offset:2px}
+#toggle42{display:none;background:#fff1e5;color:#512a16;border:1px solid #edc6a6;border-radius:9px;padding:9px 12px}
+.hero[hidden]{display:none!important}
+@media(max-width:1050px){
+ .nav42{flex-wrap:wrap}
+ #toggle42{display:block;margin-left:auto}
+ #nav42links{display:none;flex-direction:column;align-items:stretch;width:100%;max-height:70vh;overflow-y:auto;flex-wrap:nowrap;gap:2px}
+ #nav42links.open42{display:flex}
+ #nav42links>button,#nav42links>details>summary{display:block;width:100%;text-align:left}
+ #nav42links details{position:static}
+ #nav42links .nav42-pop{position:static;box-shadow:none;max-width:none;width:100%;border-color:#f9e5d4;margin:3px 0 8px}
+}
+@media(max-width:480px){.nav42{padding:9px 12px}.brand42{font-size:13px}.brand42 img{width:34px;height:34px}.brand42 small{font-size:10px}}
+
+/* V4.2.1 usability hotfix */
+html{scroll-padding-top:calc(var(--nav42-height,76px) + 10px)}
+body{padding-top:var(--nav42-height,76px)}
+header.ssb42{position:fixed!important;top:0!important;left:0;right:0;z-index:1000!important;width:100%;overflow:visible!important}
+#nav42links details.current42>summary{background:#fff0df;color:#a5480b;font-weight:700}
+#nav42links a[aria-current="page"]{background:#fff0df;color:#a5480b;font-weight:700}
+#nav42links .nav42-pop{max-height:min(65vh,460px);overflow-y:auto}
+@media(max-width:1050px){
+ #toggle42{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px}
+ #nav42links:not(.open42){display:none!important}
+ #nav42links.open42{display:flex!important}
+ #nav42links>details>summary,#nav42links>a{min-height:44px;display:flex;align-items:center}
+ #nav42links .nav42-pop{max-height:none;overflow:visible}
+ #nav42links details[open]>.nav42-pop{display:flex!important}
+}
