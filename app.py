@@ -522,6 +522,10 @@ from subject41_api import create_blueprint
 app.register_blueprint(
     create_blueprint(engine, CATS)
 )
+# V4.4 read-only admin dashboard
+from admin44_api import create_dashboard_blueprint
+app.register_blueprint(create_dashboard_blueprint(engine))
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--init-db", action="store_true")
