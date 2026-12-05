@@ -162,6 +162,7 @@ def init():
     question37_api.migrate()
     essay38_api.migrate()
     exam45_migrate(engine)
+    law46_migrate(engine)
 def admin():
     return bool(session.get("admin"))
 
@@ -529,6 +530,9 @@ app.register_blueprint(create_dashboard_blueprint(engine))
 
 from exam45_api import migrate as exam45_migrate, create_blueprint as create_exam45_blueprint
 app.register_blueprint(create_exam45_blueprint(engine))
+
+from law46_api import migrate as law46_migrate, create_blueprint as create_law46_blueprint
+app.register_blueprint(create_law46_blueprint(engine))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
