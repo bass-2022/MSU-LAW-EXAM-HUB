@@ -60,7 +60,9 @@
     .bottom { text-align: center; margin-top: 24px; }
     #msg { color: #b12b2b; }
   </style>
-<link rel="stylesheet" href="/static/ui43.css"></head>
+<link rel="stylesheet" href="/static/ui43.css"><link rel="stylesheet" href="/static/auth442.css">
+<script src="/static/auth442.js" defer></script>
+</head>
 <body class="ssb43-subpage">
   <header>
     <strong>⚖️ SSB LAW EXAM HUB</strong>
@@ -134,6 +136,7 @@
           );
         }
 
+        window.SSBAuthNotice?.next('memberLogin');
         window.location.replace('/members');
 
       } catch (error) {
