@@ -85,7 +85,7 @@ def listing():
             e.academic_year,e.semester,e.exam_type,e.status,e.created_at,
             EXISTS(SELECT 1 FROM essay38_files f WHERE f.exam_id=e.id) AS has_file
             FROM essay38_exams e JOIN subjects s ON s.id=e.subject_id
-            WHERE (:status='all' OR e.status=:status) AND (:sid=0 OR e.subject_id=:sid)
+            WHERE e.deleted_at IS NULL AND (:status='all' OR e.status=:status) AND (:sid=0 OR e.subject_id=:sid)
             AND (:q='' OR e.title ILIKE :like OR e.topic ILIKE :like OR e.question_text ILIKE :like OR s.name ILIKE :like)
             ORDER BY e.created_at DESC LIMIT 100'''),{'status':status,'sid':sid,'q':q,'like':'%'+q+'%'}).mappings().all()
     return jsonify([{**dict(r),'created_at':r['created_at'].isoformat()} for r in rows])
@@ -93,7 +93,7 @@ def listing():
 @bp.get('/api/v38/essays/<eid>')
 def detail(eid):
     with engine.connect() as c:
-        row=c.execute(text('SELECT * FROM essay38_exams WHERE id=:id'),{'id':eid}).mappings().first()
+        row=c.execute(text('SELECT * FROM essay38_exams WHERE id=:id AND deleted_at IS NULL'),{'id':eid}).mappings().first()
         if not row or (row['status']!='approved' and not admin()):abort(404)
         files=c.execute(text('SELECT id,display_name,mime_type,file_size FROM essay38_files WHERE exam_id=:id'),{'id':eid}).mappings().all()
     d=dict(row);d['created_at']=d['created_at'].isoformat();d['files']=[dict(f) for f in files]
@@ -154,7 +154,7 @@ def upload():
 def file(fid):
     with engine.connect() as c:
         r=c.execute(text('''SELECT f.object_key,f.display_name,f.mime_type,e.status FROM essay38_files f
-            JOIN essay38_exams e ON e.id=f.exam_id WHERE f.id=:id'''),{'id':fid}).mappings().first()
+            JOIN essay38_exams e ON e.id=f.exam_id WHERE f.id=:id AND e.deleted_at IS NULL'''),{'id':fid}).mappings().first()
     if not r or (r['status']!='approved' and not admin()):abort(404)
     try:
         obj=client().get_object(Bucket=os.environ['R2_BUCKET_NAME'],Key=r['object_key'])
@@ -168,7 +168,7 @@ def update(eid):
     except ValueError as e:return jsonify(error=str(e)),400
     assigns=','.join(k+'=:'+k for k in COLUMNS)
     with engine.begin() as c:
-        n=c.execute(text('UPDATE essay38_exams SET '+assigns+' WHERE id=:id'),{'id':eid,**d}).rowcount
+        n=c.execute(text('UPDATE essay38_exams SET '+assigns+' WHERE id=:id AND deleted_at IS NULL'),{'id':eid,**d}).rowcount
     return jsonify(ok=True) if n else (jsonify(error='ไม่พบข้อสอบ'),404)
 
 @bp.patch('/api/v38/admin/essays/<eid>/status')
@@ -177,5 +177,5 @@ def set_status(eid):
     status=(request.get_json(silent=True) or {}).get('status')
     if status not in ('approved','pending','rejected'):return jsonify(error='สถานะไม่ถูกต้อง'),400
     with engine.begin() as c:
-        n=c.execute(text('UPDATE essay38_exams SET status=:status WHERE id=:id'),{'id':eid,'status':status}).rowcount
+        n=c.execute(text('UPDATE essay38_exams SET status=:status WHERE id=:id AND deleted_at IS NULL'),{'id':eid,'status':status}).rowcount
     return jsonify(ok=True) if n else (jsonify(error='ไม่พบข้อสอบ'),404)
