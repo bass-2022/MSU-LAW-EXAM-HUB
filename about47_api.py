@@ -47,7 +47,7 @@ def create_blueprint(engine, limiter, r2, bucket):
             if request.method=='POST':
                 expected=session.get('about47_csrf','')
                 actual=request.form.get('csrf','')
-                if not expected or len(actual)>128 or not compare_digest(expected,actual): abort(403)
+                if not expected or len(actual)>128 or not actual.isascii() or not compare_digest(expected,actual): abort(403)
     @bp.after_request
     def headers(response):
         response.headers['Cache-Control']='private, no-store'
