@@ -1,5 +1,6 @@
 """Editable public project profile. All writes require administrator session."""
 from secrets import token_urlsafe, compare_digest
+from about471_api import extra_fields, enrich, attach, ICONS
 from flask import Blueprint, request, session, render_template, redirect, url_for, abort
 from sqlalchemy import text
 
@@ -37,7 +38,7 @@ def migrate(engine):
         for table in ('about47_sections','about47_people'):
             c.execute(text('ALTER TABLE '+table+' ENABLE ROW LEVEL SECURITY'))
 
-def create_blueprint(engine, limiter):
+def create_blueprint(engine, limiter, r2, bucket):
     bp=Blueprint('about47',__name__)
     @bp.before_request
     def guard():
@@ -56,10 +57,11 @@ def create_blueprint(engine, limiter):
     def public():
         with engine.connect() as c:
             sections=c.execute(text('SELECT section_key,title,body FROM about47_sections WHERE published')).mappings().all()
-            people=c.execute(text('SELECT role,display_name,detail FROM about47_people WHERE published ORDER BY sort_order,id')).mappings().all()
+            people=c.execute(text('SELECT * FROM about47_people WHERE published ORDER BY sort_order,id')).mappings().all()
+            people=enrich(c,people)
         by_key={s['section_key']:s for s in sections}
         return render_template('about47.html', sections=[by_key[k] for k in SECTIONS if k in by_key],
-            people=people,roles=ROLES,editing=False,admin=bool(session.get('admin')))
+            people=people,roles=ROLES,icons=ICONS,editing=False,admin=bool(session.get('admin')))
     @bp.get('/admin/about')
     @limiter.limit('60 per minute')
     def manage():
@@ -67,9 +69,10 @@ def create_blueprint(engine, limiter):
         with engine.connect() as c:
             sections=c.execute(text('SELECT * FROM about47_sections')).mappings().all()
             people=c.execute(text('SELECT * FROM about47_people ORDER BY sort_order,id')).mappings().all()
+            people=enrich(c,people,True)
         by_key={s['section_key']:s for s in sections}
         return render_template('about47.html',sections=[by_key[k] for k in SECTIONS if k in by_key],people=people,
-            roles=ROLES,editing=True,admin=True,csrf=session['about47_csrf'],success=request.args.get('saved')=='1')
+            roles=ROLES,icons=ICONS,editing=True,admin=True,csrf=session['about47_csrf'],success=request.args.get('saved')=='1')
     @bp.post('/admin/about/section/<key>')
     @limiter.limit('30 per minute')
     def section(key):
@@ -92,15 +95,15 @@ def create_blueprint(engine, limiter):
         order=request.form.get('sort_order',0,type=int)
         published=request.form.get('published')=='1'
         if not 1<=len(name)<=200 or role not in ROLES or len(detail)>5000 or not 0<=order<=10000: abort(400)
-        params=dict(name=name,role=role,detail=detail,order=order,published=published)
+        params=dict(name=name,role=role,detail=detail,order=order,published=published,**extra_fields())
         with engine.begin() as c:
             if pid is None:
-                c.execute(text("""INSERT INTO about47_people(role,display_name,detail,sort_order,published)
-                    VALUES(:role,:name,:detail,:order,:published)"""),params)
+                c.execute(text("""INSERT INTO about47_people(role,display_name,detail,sort_order,published,position_title,badge_text,experience_title,email,facebook,instagram,github)
+                    VALUES(:role,:name,:detail,:order,:published,:position_title,:badge_text,:experience_title,:email,:facebook,:instagram,:github)"""),params)
             else:
                 params['id']=pid
                 result=c.execute(text("""UPDATE about47_people SET role=:role,display_name=:name,detail=:detail,
-                    sort_order=:order,published=:published,updated_at=NOW() WHERE id=:id"""),params)
+                    sort_order=:order,published=:published,position_title=:position_title,badge_text=:badge_text,experience_title=:experience_title,email=:email,facebook=:facebook,instagram=:instagram,github=:github,updated_at=NOW() WHERE id=:id"""),params)
                 if not result.rowcount: abort(404)
         return redirect(url_for('about47.manage',saved=1))
     @bp.post('/admin/about/person/<int:pid>/delete')
@@ -110,4 +113,5 @@ def create_blueprint(engine, limiter):
             result=c.execute(text('DELETE FROM about47_people WHERE id=:id'),dict(id=pid))
             if not result.rowcount: abort(404)
         return redirect(url_for('about47.manage',saved=1))
+    attach(bp,engine,limiter,r2,bucket)
     return bp
