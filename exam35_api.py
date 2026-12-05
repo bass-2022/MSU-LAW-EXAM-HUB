@@ -222,7 +222,7 @@ def metadata(qid):
     if len(topic)>150 or difficulty not in ('easy','medium','hard'):
         return jsonify(error='หัวข้อหรือระดับความยากไม่ถูกต้อง'),400
     with _engine.begin() as c:
-        changed=c.execute(text('UPDATE questions SET topic=:topic,difficulty=:difficulty WHERE id=:id'),
+        changed=c.execute(text('UPDATE questions SET topic=:topic,difficulty=:difficulty WHERE id=:id AND deleted_at IS NULL'),
             {'topic':topic,'difficulty':difficulty,'id':qid}).rowcount
     if not changed:return jsonify(error='ไม่พบข้อสอบ'),404
     return jsonify(ok=True)

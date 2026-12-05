@@ -90,7 +90,7 @@ def list_questions():
     difficulty=request.args.get('difficulty','all')
     if status not in ('all','active','inactive') or difficulty not in ('all',*DIFFICULTIES):
         return jsonify(error='ตัวกรองไม่ถูกต้อง'),400
-    where=['(:sid=0 OR q.subject_id=:sid)','(:search=\'\' OR q.text ILIKE :like OR q.topic ILIKE :like OR q.statute ILIKE :like)',
+    where=['q.deleted_at IS NULL','(:sid=0 OR q.subject_id=:sid)','(:search=\'\' OR q.text ILIKE :like OR q.topic ILIKE :like OR q.statute ILIKE :like)',
            "(:status='all' OR q.active=(:status='active'))", "(:difficulty='all' OR q.difficulty=:difficulty)"]
     params={'sid':sid,'search':query,'like':'%'+query+'%','status':status,'difficulty':difficulty,'limit':size,'offset':(page-1)*size}
     base=' FROM questions q JOIN subjects s ON s.id=q.subject_id WHERE '+' AND '.join(where)
@@ -120,7 +120,7 @@ def update(qid):
         except ValueError as e:return jsonify(error=str(e)),400
         p['id']=qid
         result=c.execute(text('''UPDATE questions SET subject_id=:sid,text=:q,options=:opts,answer=:answer,
-          explain=:explain,topic=:topic,difficulty=:difficulty,statute=:statute WHERE id=:id'''),p)
+          explain=:explain,topic=:topic,difficulty=:difficulty,statute=:statute WHERE id=:id AND deleted_at IS NULL'''),p)
         if not result.rowcount:return jsonify(error='ไม่พบข้อสอบ'),404
     return jsonify(ok=True)
 
@@ -129,7 +129,7 @@ def toggle(qid):
     raw=request.get_json(silent=True) or {}
     if type(raw.get('active')) is not bool:return jsonify(error='active ต้องเป็น true/false'),400
     with _engine.begin() as c:
-        result=c.execute(text('UPDATE questions SET active=:active WHERE id=:id'),{'active':raw['active'],'id':qid})
+        result=c.execute(text('UPDATE questions SET active=:active WHERE id=:id AND deleted_at IS NULL'),{'active':raw['active'],'id':qid})
         if not result.rowcount:return jsonify(error='ไม่พบข้อสอบ'),404
     return jsonify(ok=True)
 

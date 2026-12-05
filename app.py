@@ -161,6 +161,7 @@ def init():
     exam35_api.migrate()
     question37_api.migrate()
     essay38_api.migrate()
+    exam45_migrate(engine)
 def admin():
     return bool(session.get("admin"))
 
@@ -319,7 +320,7 @@ def questions():
 def admin_questions():
     if not admin():
         return forbidden()
-    rows = fetchall("SELECT id,subject_id,text,options,answer,explain,active FROM questions ORDER BY id DESC")
+    rows = fetchall("SELECT id,subject_id,text,options,answer,explain,active FROM questions WHERE deleted_at IS NULL ORDER BY id DESC")
     return jsonify([{"id": r["id"], "subjectId": r["subject_id"], "text": r["text"],
                      "options": json.loads(r["options"]), "answer": r["answer"],
                      "explain": r["explain"], "active": r["active"]} for r in rows])
@@ -369,7 +370,7 @@ def edit_question(qid):
         return jsonify(error="ข้อมูลข้อสอบไม่ถูกต้อง"), 400
     params["id"] = qid
     count = execute("""UPDATE questions SET subject_id=:sid,text=:q,options=:opts,
-                     answer=:answer,explain=:explain WHERE id=:id""", params)
+                     answer=:answer,explain=:explain WHERE id=:id AND deleted_at IS NULL""", params)
     if not count:
         return jsonify(error="ไม่พบข้อสอบ"), 404
     return jsonify(ok=True)
@@ -382,7 +383,7 @@ def set_question_active(qid):
     data = request.get_json(silent=True) or {}
     if type(data.get("active")) is not bool:
         return jsonify(error="สถานะไม่ถูกต้อง"), 400
-    count = execute("UPDATE questions SET active=:active WHERE id=:id",
+    count = execute("UPDATE questions SET active=:active WHERE id=:id AND deleted_at IS NULL",
                     {"active": data["active"], "id": qid})
     if not count:
         return jsonify(error="ไม่พบข้อสอบ"), 404
@@ -525,6 +526,9 @@ app.register_blueprint(
 # V4.4 read-only admin dashboard
 from admin44_api import create_dashboard_blueprint
 app.register_blueprint(create_dashboard_blueprint(engine))
+
+from exam45_api import migrate as exam45_migrate, create_blueprint as create_exam45_blueprint
+app.register_blueprint(create_exam45_blueprint(engine))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
