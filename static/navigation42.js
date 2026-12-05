@@ -77,6 +77,7 @@
   document.getElementById('memberLogout42').addEventListener('click',async()=>{
     try{
       await api('/members/logout',{method:'POST'});
+      window.SSBAuthNotice?.next('memberLogout');
       location.assign('/');
     }catch(e){alert(e.message);}
   });
