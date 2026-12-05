@@ -164,6 +164,7 @@ def init():
     exam45_migrate(engine)
     law46_migrate(engine)
     deka461_migrate(engine)
+    about47_migrate(engine)
 def admin():
     return bool(session.get("admin"))
 
@@ -537,6 +538,9 @@ app.register_blueprint(create_law46_blueprint(engine))
 
 from deka461_api import migrate as deka461_migrate, create_blueprint as create_deka461_blueprint
 app.register_blueprint(create_deka461_blueprint(engine, limiter))
+
+from about47_api import migrate as about47_migrate, create_blueprint as create_about47_blueprint
+app.register_blueprint(create_about47_blueprint(engine, limiter))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
