@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id), root=$('lawApp'), admin=root.dataset.admin==='1', member=root.dataset.member==='1';
-let mode='all',page=1,more=false,editing=null,serial=0;
+let mode=admin&&new URLSearchParams(location.search).get('manage')==='1'?'admin':'all',page=1,more=false,editing=null,serial=0;
 function node(tag,t){const el=document.createElement(tag);if(t!==undefined)el.textContent=t;return el}
 function button(t,fn){const b=node('button',t);b.type='button';b.onclick=fn;return b}
 function notice(t){$('message').textContent=t}
